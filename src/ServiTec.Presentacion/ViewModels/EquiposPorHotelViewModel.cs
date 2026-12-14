@@ -31,11 +31,20 @@ public sealed partial class EquiposPorHotelViewModel : ViewModelBase
     private Task CargarAsync() => EjecutarAsync(async () =>
     {
         var hotelId = HotelSeleccionado?.Id;
+        var anterior = HotelSeleccionado;
         var lista = await _equipoService.ListarHotelesAsync();
         Hoteles = lista;
 
-        // Al cambiar el hotel seleccionado se dispara la carga de sus equipos.
-        HotelSeleccionado = lista.FirstOrDefault(h => h.Id == hotelId) ?? lista.FirstOrDefault();
+        var nuevo = lista.FirstOrDefault(h => h.Id == hotelId) ?? lista.FirstOrDefault();
+
+        // Al cambiar el hotel seleccionado se dispara la carga de sus equipos. HotelDto es record (igualdad por valor),
+        // así que si la reasignación no cambia el valor el setter no notifica y hay que recargar aquí.
+        var sinCambio = Equals(anterior, nuevo);
+        HotelSeleccionado = nuevo;
+        if (sinCambio && nuevo is not null)
+        {
+            CargarEquiposCommand.Execute(null);
+        }
     });
 
     // Se permite la ejecución concurrente para que un cambio de hotel durante una carga no se pierda.

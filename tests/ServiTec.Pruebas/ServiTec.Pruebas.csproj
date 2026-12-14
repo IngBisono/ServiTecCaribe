@@ -20,6 +20,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\ServiTec.Dominio\ServiTec.Dominio.csproj" />
     <ProjectReference Include="..\..\src\ServiTec.Servicios\ServiTec.Servicios.csproj" />
+    <ProjectReference Include="..\..\src\ServiTec.Presentacion\ServiTec.Presentacion.csproj" />
   </ItemGroup>
 
 </Project>

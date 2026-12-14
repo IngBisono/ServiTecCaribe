@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Todos los ViewModels viven aquí, en net9.0 a propósito: sin el sufijo -windows este proyecto no puede
+    referenciar WPF, así que el compilador garantiza que ningún ViewModel conoce controles, y una futura
+    app móvil (MAUI) puede reutilizarlos tal cual.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ServiTec.Servicios\ServiTec.Servicios.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ServiTec.Pruebas" />
+  </ItemGroup>
+
+</Project>

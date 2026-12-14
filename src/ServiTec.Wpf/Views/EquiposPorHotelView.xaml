@@ -1,0 +1,46 @@
+<UserControl x:Class="ServiTec.Wpf.Views.EquiposPorHotelView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Margin="0,0,0,8" Padding="8" Background="#FFFDECEA" BorderBrush="#FFC62828" BorderThickness="1"
+                Visibility="{Binding MensajeError, Converter={StaticResource NuloAVisibilidad}}">
+            <TextBlock Text="{Binding MensajeError}" Foreground="#FFC62828" TextWrapping="Wrap" />
+        </Border>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+            <TextBlock Text="Hotel:" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <ComboBox Width="260" ItemsSource="{Binding Hoteles}" SelectedItem="{Binding HotelSeleccionado}"
+                      DisplayMemberPath="Nombre" />
+            <Button Content="Actualizar" Command="{Binding CargarCommand}" Margin="10,0,0,0" />
+        </StackPanel>
+
+        <DataGrid Grid.Row="2" AutoGenerateColumns="False"
+                  ItemsSource="{Binding Equipos}"
+                  SelectedItem="{Binding EquipoSeleccionado, Mode=TwoWay}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo, Mode=OneWay}" />
+                <DataGridTextColumn Header="Serie" Binding="{Binding NumeroSerie, Mode=OneWay}" />
+                <DataGridTextColumn Header="Marca" Binding="{Binding Marca, Mode=OneWay}" />
+                <DataGridTextColumn Header="Ubicación" Binding="{Binding Ubicacion, Mode=OneWay}" />
+                <DataGridTextColumn Header="Instalación" Binding="{Binding FechaInstalacion, Mode=OneWay, StringFormat='dd/MM/yyyy'}" />
+                <DataGridTextColumn Header="Último mant." Binding="{Binding UltimoMantenimiento, Mode=OneWay, StringFormat='dd/MM/yyyy', TargetNullValue='-'}" />
+                <DataGridTextColumn Header="Próximo mant." Binding="{Binding ProximoMantenimiento, Mode=OneWay, StringFormat='dd/MM/yyyy'}" />
+                <DataGridCheckBoxColumn Header="Trasladable" Binding="{Binding EsTrasladable, Mode=OneWay}" />
+                <DataGridCheckBoxColumn Header="En taller" Binding="{Binding EnTaller, Mode=OneWay}" />
+                <DataGridCheckBoxColumn Header="Requiere cert." Binding="{Binding RequiereCertificacion, Mode=OneWay}" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,8,0,0">
+            <Button Content="Enviar al taller" Command="{Binding EnviarAlTallerCommand}" />
+            <Button Content="Retornar del taller" Command="{Binding RetornarDelTallerCommand}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

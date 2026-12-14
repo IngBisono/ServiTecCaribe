@@ -48,15 +48,17 @@ Elegido **B** por el autor: es el único que cumple la regla literal del curso y
 
 ```
 ServiTec.sln
-├─ ServiTec.Dominio     (net9.0, sin dependencias)       entidades, reglas, interfaces de capacidad
-├─ ServiTec.Servicios   (net9.0 → Dominio, EF Core)       contratos, DTOs, servicios, Datos/*CD, DbContext, migraciones
-├─ ServiTec.Wpf         (net9.0-windows → Servicios)      App (raíz de composición), Views, ViewModels
-└─ ServiTec.Pruebas     (xUnit → Dominio, Servicios)       dominio, reglas, reportes sobre SQLite en memoria
+├─ ServiTec.Dominio       (net9.0, sin dependencias)         entidades, reglas, interfaces de capacidad
+├─ ServiTec.Servicios     (net9.0 → Dominio, EF Core)         contratos, DTOs, servicios, Datos/*CD, DbContext, migraciones
+├─ ServiTec.Presentacion  (net9.0 → Servicios, CommunityToolkit.Mvvm)   todos los ViewModels
+├─ ServiTec.Wpf           (net9.0-windows → Presentacion, Servicios)    App (raíz de composición), MainWindow, Views, convertidores, estilos
+└─ ServiTec.Pruebas       (xUnit → Dominio, Servicios)         dominio, reglas, reportes sobre SQLite en memoria
 ```
 
-- Dependencias en una sola dirección: Wpf → Servicios → Dominio.
-- **Solo ServiTec.Servicios referencia EF Core / Microsoft.Data.Sqlite.** Wpf solo invoca `services.AddServiTec(cadena)` en `App.xaml.cs`; no usa tipos de EF.
-- ViewModels dependen solo de interfaces (`IOrdenService`, `IEquipoService`, `IReporteService`) y DTOs (records). Los reciben por constructor; los crea el contenedor `Microsoft.Extensions.DependencyInjection` en `App`.
+- Dependencias en una sola dirección: Wpf → Presentacion → Servicios → Dominio (Wpf también referencia Servicios para componer el contenedor).
+- **ServiTec.Presentacion existe aparte y es net9.0 (sin `-windows`)** para que el compilador impida que un ViewModel use WPF, y para que una futura app móvil (MAUI) reutilice los ViewModels sin cambios.
+- **Solo ServiTec.Servicios referencia EF Core / Microsoft.Data.Sqlite.** Wpf solo invoca `services.AddServiTec(opciones)` en `App.xaml.cs`; no usa tipos de EF.
+- ViewModels dependen solo de interfaces (`IOrdenService`, `IEquipoService`, `ICatalogoService`, `IReporteService`), `TimeProvider` y DTOs (records). Los reciben por constructor; los crea el contenedor `Microsoft.Extensions.DependencyInjection` en `App`.
 - Contratos y DTOs viven en `Servicios/Contratos`; si la app móvil lo requiere, se mueven a su propio ensamblado sin cambiar código (anotado en el evento 4).
 
 ## 6. Modelo de dominio
@@ -118,7 +120,7 @@ Todas filtran, agrupan y agregan en SQL; en memoria solo se ordena/formatea lo y
 
 ## 9. Presentación (WPF + MVVM)
 
-- `MainWindow` con navegación por pestañas a tres vistas: **Órdenes**, **Equipos por hotel**, **Reportes**. `DataTemplate` VM→Vista; code-behind solo `InitializeComponent()`.
+- `MainWindow` con navegación por pestañas a tres vistas: **Órdenes**, **Equipos por hotel**, **Reportes**. `DataTemplate` VM→Vista; code-behind solo `InitializeComponent()`. Los ViewModels están en `ServiTec.Presentacion`; las vistas, en `ServiTec.Wpf`.
 - `OrdenesViewModel`: lista con filtro por estado, crear orden (equipo, tipo, descripción → prioridad calculada), asignar técnico, iniciar, panel de cierre (horas, repuestos, temperatura si aplica).
 - `EquiposPorHotelViewModel`: selector de hotel → equipos con tipo, próxima fecha de mantenimiento, trasladable/en taller.
 - `ReportesViewModel`: selector mes/año → cuatro tablas.

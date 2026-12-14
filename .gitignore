@@ -8,3 +8,6 @@ TestResults/
 *.db-shm
 *.db-wal
 notificaciones.log
+
+# Dependencias del generador de PDF (docs/herramientas)
+docs/herramientas/node_modules/
